@@ -490,11 +490,8 @@ export default function Landing() {
 
 /* ------------------------------------------------------ Scan illustration */
 
-/**
- * A real Coven payment QR code, drawn as one SVG path. It stays dark on white
- * in both themes, the way a QR code looks on a phone screen.
- */
-function QrGlyph({ value, className = "" }: { value: string; className?: string }) {
+/** Encodes a value into the SVG path data `QrGlyph` draws, done once per value. */
+function buildQrGlyph(value: string) {
   const { modules } = QRCode.create(value, { errorCorrectionLevel: "M" });
   const n = modules.size;
   let d = "";
@@ -503,6 +500,14 @@ function QrGlyph({ value, className = "" }: { value: string; className?: string 
       if (modules.data[y * n + x]) d += `M${x} ${y}h1v1h-1z`;
     }
   }
+  return { d, n };
+}
+
+/**
+ * A real Coven payment QR code, drawn as one SVG path. It stays dark on white
+ * in both themes, the way a QR code looks on a phone screen.
+ */
+function QrGlyph({ d, n, className = "" }: { d: string; n: number; className?: string }) {
   return (
     <svg
       viewBox={`-2 -2 ${n + 4} ${n + 4}`}
@@ -519,6 +524,7 @@ function QrGlyph({ value, className = "" }: { value: string; className?: string 
 /** One phone showing its Receive QR, a second phone scanning it. Decorative. */
 function ScanIllustration() {
   const uri = buildPaymentURI({ username: "amara" });
+  const qr = buildQrGlyph(uri);
   return (
     <div
       role="img"
@@ -543,7 +549,7 @@ function ScanIllustration() {
           <span className="mt-1.5 text-sm font-bold text-ink">@amara</span>
         </div>
         <div className="mt-3 rounded-xl border border-line bg-white p-2">
-          <QrGlyph value={uri} className="h-auto w-full" />
+          <QrGlyph {...qr} className="h-auto w-full" />
         </div>
         <p className="mt-2.5 text-center text-[0.6875rem] font-medium text-ink-soft">
           Scan to pay me
@@ -567,7 +573,7 @@ function ScanIllustration() {
               <span key={c} className={`absolute h-6 w-6 border-white ${c}`} />
             ))}
             <div className="absolute inset-4 -rotate-6 overflow-hidden rounded-md opacity-90">
-              <QrGlyph value={uri} className="h-full w-full" />
+              <QrGlyph {...qr} className="h-full w-full" />
             </div>
             <span className="animate-scan absolute inset-x-3 top-3 h-0.5 rounded-full bg-accent shadow-[0_0_12px_2px_rgba(79,126,245,0.8)]" />
           </div>
