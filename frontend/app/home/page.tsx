@@ -26,7 +26,7 @@ import {
 import { api } from "@/lib/api-client";
 import { approveTransfer } from "@/lib/circle/pay";
 import { useAuth } from "@/lib/useAuth";
-import { useCurrency } from "@/lib/useCurrency";
+import { useCurrency, AUTO } from "@/lib/useCurrency";
 import { useBalanceHidden } from "@/lib/useBalanceHidden";
 import { useBalanceUnit } from "@/lib/useBalanceUnit";
 import { DISPLAY_CURRENCIES } from "@/lib/currency";
@@ -44,7 +44,7 @@ const QUICK_ACTIONS = [
 
 export default function HomePage() {
   const { user } = useAuth();
-  const { currency, ready, setPreference } = useCurrency();
+  const { currency, ready, preference, setPreference } = useCurrency();
   const [unit, setUnit] = useBalanceUnit();
   const [balance, setBalance] = useState<{ usdc: string } | null>(null);
   const [estimate, setEstimate] = useState<{ code: string; amount: number } | null>(null);
@@ -223,11 +223,12 @@ export default function HomePage() {
                     </svg>
                     <select
                       aria-label="Show balance in"
-                      value={showLocal ? currency.code : "USDC"}
+                      value={unit === "usdc" ? "USDC" : preference}
                       onChange={(e) => pickUnit(e.target.value)}
                       className="absolute inset-0 cursor-pointer appearance-none opacity-0"
                     >
-                      <option value="USDC" className="bg-surface text-ink">USDC · US Dollar Coin</option>
+                      <option value="USDC" className="bg-surface text-ink">USDC · USD Coin</option>
+                      <option value={AUTO} className="bg-surface text-ink">Auto · {currency.code}</option>
                       {DISPLAY_CURRENCIES.filter((c) => c.code !== "USD").map((c) => (
                         <option key={c.code} value={c.code} className="bg-surface text-ink">
                           {c.code} · {c.name}
